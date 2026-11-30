@@ -33,32 +33,34 @@ export function useRecent(
 ): [Record<string, number>, (id: string) => void] {
   const [recent, setRecent] = useLocalStorageState<Record<string, number>>(key, {});
 
-  const bump = useCallback((id: string) => {
-    setRecent(recent => {
-      if (maxItems <= 0) {
-        return {};
-      }
+  const bump = useCallback(
+    (id: string) => {
+      setRecent(recent => {
+        if (maxItems <= 0) {
+          return {};
+        }
 
-      const entries = Object.entries(recent);
-      const newRecent: Record<string, number> = { ...recent };
-      const isNewItem = !Object.prototype.hasOwnProperty.call(recent, id);
+        const entries = Object.entries(recent);
+        const newRecent: Record<string, number> = { ...recent };
+        const isNewItem = !Object.prototype.hasOwnProperty.call(recent, id);
 
-      if (isNewItem && entries.length >= maxItems) {
-        // Find oldest entry
-        const oldestEntry = entries.reduce((oldest, entry) =>
-          entry[1] < oldest[1] ? entry : oldest
-        );
+        if (isNewItem && entries.length >= maxItems) {
+          // Find oldest entry
+          const oldestEntry = entries.reduce((oldest, entry) =>
+            entry[1] < oldest[1] ? entry : oldest
+          );
 
-        // Remove it
-        delete newRecent[oldestEntry[0]];
-      }
+          // Remove it
+          delete newRecent[oldestEntry[0]];
+        }
 
-      newRecent[id] = Date.now();
+        newRecent[id] = Date.now();
 
-      return newRecent;
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+        return newRecent;
+      });
+    },
+    [maxItems, setRecent]
+  );
 
   return [maxItems <= 0 ? {} : recent, bump] as const;
 }
